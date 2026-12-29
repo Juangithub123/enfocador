@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Enfocador</title>
+<meta name="description" content="Apilado de foco en el navegador, para teléfono y PC.">
+<meta name="theme-color" content="#1d1d1c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="iconos/icono-192.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="vacio">
+<main id="visor">
+  <canvas id="lienzo" aria-label="Resultado del apilado"></canvas>
+  <div id="vistas" class="seg" role="group" aria-label="Qué mostrar">
+    <button data-vista="resultado" aria-pressed="true">Resultado</button>
+    <button data-vista="prof" aria-pressed="false">Profundidad</button>
+    <button data-vista="foto" aria-pressed="false">Foto <span id="nfoto">1</span></button>
+  </div>
+  <button id="encuadre" title="Ver entera o al 100 %">Acercar</button>
+  <p id="pista" hidden></p>
+  <div id="avance" hidden><span></span><i><b></b></i></div>
+  <section id="inicio">
+    <h1>Enfocador</h1>
+    <p>Juntá varias fotos con el foco en distintos lugares y quedate con lo nítido de todas.</p>
+    <button class="fuerte" data-abrir>Elegir fotos</button>
+    <button id="ejemplo">Probar con un ejemplo</button>
+    <small>JPG, PNG o WebP. Las fotos no salen de tu dispositivo.</small>
+  </section>
+</main>
+<aside id="panel" aria-label="Controles">
+  <nav role="tablist">
+    <button role="tab" data-tab="fotos" aria-selected="true">Fotos</button>
+    <button role="tab" data-tab="apilar" aria-selected="false">Apilar</button>
+    <button role="tab" data-tab="foco" aria-selected="false">Foco</button>
+    <button role="tab" data-tab="retoque" aria-selected="false">Retoque</button>
+    <button role="tab" data-tab="guardar" aria-selected="false">Guardar</button>
+  </nav>
+  <div id="hojas">
+    <section data-hoja="fotos">
+      <div id="tira"></div>
+      <p class="nota" id="nota-fotos">Tocá una foto para verla. Con el círculo la sacás o la volvés a sumar.</p>
+      <div class="fila"><button data-abrir>Cambiar serie</button><button id="invertir">Invertir orden</button></div>
+      <label class="tilde"><input type="checkbox" id="brillo" checked><span>Emparejar brillo entre fotos</span></label>
+      <label class="tilde"><input type="checkbox" id="recorte" checked><span>Recortar los bordes que no están en todas</span></label>
+    </section>
+    <section data-hoja="apilar" hidden>
+      <div class="seg ancho" role="group" aria-label="Método">
+        <button data-metodo="auto" aria-pressed="true">Automático</button>
+        <button data-metodo="mapa" aria-pressed="false">Superficies</button>
+        <button data-metodo="detalle" aria-pressed="false">Detalle</button>
+      </div>
+      <p class="nota" id="nota-metodo"></p>
+      <label class="desl" id="l-limpieza"><span>Más detalle</span><output>Más limpio</output><input type="range" id="limpieza" min="0" max="100" value="35" aria-label="De más detalle a más limpio"></label>
+      <label class="desl"><span>Radio</span><output id="o-radio"></output><input type="range" id="radio" min="1" max="24" step=".5" value="5"></label>
+      <p class="nota">Tamaño de la zona donde se mide la nitidez. Subilo si ves manchas, bajalo si se pierden bordes.</p>
+      <label class="desl"><span>Suavizado</span><output id="o-suavizado"></output><input type="range" id="suavizado" min="0" max="24" step=".5" value="4"></label>
+      <p class="nota">Cuánto se suavizan los pasos de una foto a la otra.</p>
+      <button id="r-apilar">Volver a los valores iniciales</button>
+    </section>
+    <section data-hoja="foco" hidden>
+      <p class="nota">Tocá la imagen para dejar en foco solo esa distancia, o mové los topes. Lo demás queda con el desenfoque real de tu lente.</p>
+      <div id="anillo"></div>
+      <div class="fila"><button id="todo">Todo en foco</button><button id="zona2" aria-pressed="false">Segunda zona</button><button id="inv" aria-pressed="false">Invertir</button></div>
+      <label class="desl"><span>Desenfoque del resto</span><output id="o-extra"></output><input type="range" id="extra" min="0" max="300" value="100"></label>
+      <h2>Pintar el foco</h2>
+      <div class="seg ancho" role="group" aria-label="Pincel de foco">
+        <button data-pf="" aria-pressed="true">Tocar</button>
+        <button data-pf="nitido" aria-pressed="false">Nítido</button>
+        <button data-pf="blur" aria-pressed="false">Desenfocar</button>
+        <button data-pf="borra" aria-pressed="false">Borrar</button>
+      </div>
+      <label class="desl"><span>Tamaño del pincel</span><output class="o-pincel"></output><input type="range" class="tam" min="1" max="100" value="35"></label>
+      <div class="fila"><button data-deshacer="foco">Deshacer</button><button data-limpiar="foco">Borrar lo pintado</button></div>
+    </section>
+    <section data-hoja="retoque" hidden>
+      <p class="nota">Elegí de dónde copiar y pintá sobre el resultado para tapar halos o errores.</p>
+      <div class="seg ancho" role="group" aria-label="Copiar desde">
+        <button data-origen="foto" aria-pressed="true">Una foto</button>
+        <button data-origen="mapa" aria-pressed="false">Superficies</button>
+        <button data-origen="detalle" aria-pressed="false">Detalle</button>
+        <button data-origen="borra" aria-pressed="false">Borrar</button>
+      </div>
+      <div id="tira2"></div>
+      <label class="desl"><span>Tamaño del pincel</span><output class="o-pincel"></output><input type="range" class="tam" min="1" max="100" value="35"></label>
+      <div class="fila"><button id="verorigen">Mantené para ver el origen</button><button data-deshacer="copia">Deshacer</button><button data-limpiar="copia">Borrar retoques</button></div>
+    </section>
+    <section data-hoja="guardar" hidden>
+      <label class="campo"><span>Tamaño</span><select id="tamano"></select></label>
+      <label class="campo"><span>Formato</span><select id="formato"><option value="jpeg">JPG</option><option value="png">PNG, sin pérdida</option></select></label>
+      <button class="fuerte" id="g-imagen">Guardar imagen</button>
+      <h2>Mapa de profundidad</h2>
+      <label class="campo"><span>Blanco es</span><select id="blanco"><option value="cerca">la primera foto</option><option value="lejos">la última foto</option></select></label>
+      <button id="g-prof">Guardar PNG de 16 bits</button>
+      <h2>Video del foco</h2>
+      <p class="nota">El foco recorre la escena, va y vuelve en loop. Usa el desenfoque elegido en Foco.</p>
+      <label class="desl"><span>Duración</span><output id="o-dur"></output><input type="range" id="dur" min="2" max="12" value="5"></label>
+      <label class="desl"><span>Ancho de la zona nítida</span><output id="o-ancho"></output><input type="range" id="ancho" min="0" max="50" value="8"></label>
+      <div class="fila"><button id="v-ver" aria-pressed="false">Ver</button><button id="v-guardar">Guardar video</button></div>
+    </section>
+  </div>
+</aside>
+<input type="file" id="archivos" accept="image/jpeg,image/png,image/webp,image/avif" multiple hidden>
+<div id="aviso" role="status" hidden></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
